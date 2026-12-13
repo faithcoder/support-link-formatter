@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Support Link Formatter</title><link rel="stylesheet" href="popup.css"></head>
+<body><main class="app">
+<header><div class="brand"><span class="logo">↗</span><div><h1>Support Link Formatter</h1><p>Clean notes. Clickable links.</p></div></div><button id="theme" class="icon-button" title="Toggle theme" aria-label="Toggle theme">◐</button></header>
+<section class="toolbar"><label for="template">Template</label><select id="template"></select><button id="save-template" title="Save current fields as template">Save as…</button><button id="delete-template" title="Delete selected custom template">Delete</button></section>
+<section class="toolbar"><label for="brand">Brand</label><select id="brand"></select><button id="add-brand" title="Add a brand">+</button></section>
+<section class="sync-panel"><div><strong>Hosting.com / Upmind</strong><p>Sync all detected fields, or use ↻ beside a single field.</p></div><button id="sync-current" class="primary" type="button">↻ Sync Current Tab</button></section>
+<div class="fields-title"><h2>Fields</h2><span>Drag to reorder</span></div>
+<div class="field-head"><span>Label</span><span>Value</span><span>Link URL (optional)</span><span>Actions</span></div><div id="fields"></div>
+<button id="add-field" class="add-field">＋ Add field</button>
+<section class="preview-section"><div class="preview-head"><h2>Live preview</h2><span id="line-count"></span></div><div id="preview" class="preview" aria-live="polite"></div></section>
+<div class="actions"><button id="copy-plain" class="secondary">Copy plain text</button><button id="copy-rich" class="primary">Copy formatted</button></div>
+<div class="foot-actions"><button id="clear-values">Clear values</button><button id="reset">Reset to defaults</button></div><div id="status" role="status" aria-live="polite"></div>
+</main><script src="upmind-extract.js"></script><script src="popup.js"></script></body></html>
