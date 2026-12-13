@@ -1,0 +1,21 @@
+{
+  "manifest_version": 3,
+  "name": "Support Link Formatter",
+  "version": "2.5.0",
+  "description": "Format linked support notes and sync current Hosting.com / Upmind admin pages on demand.",
+  "permissions": [
+    "storage",
+    "clipboardWrite",
+    "activeTab",
+    "scripting"
+  ],
+  "action": {
+    "default_title": "Support Link Formatter",
+    "default_popup": "popup.html"
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}
