@@ -86,3 +86,7 @@ The Transaction ID tab has separate **Account / Brand** (EySoft, EyHost) and **B
 
 ### Optional transaction account / brand (v2.6.2)
 Choose **None (no account / brand)** when neither EySoft nor EyHost is needed. The generator omits that segment, e.g. `Bank_Transfer_48918_on_EBL_22_Apr_26_Ticket_SGU-515-89182`.
+
+
+### Keeping your transaction draft
+The Transaction ID Generator automatically saves its inputs in local Chrome storage and restores them when the popup is reopened. It also remembers whether you were viewing the Formatter or Transaction ID tab. Draft data stays in this browser profile, not in GitHub or on a server.
