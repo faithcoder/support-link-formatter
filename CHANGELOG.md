@@ -1,3 +1,14 @@
+## 2.6.2 — Optional account / brand
+- Added **None (no account / brand)** as the default account selector choice.
+- When None is selected, omit the EySoft/EyHost segment without leaving a double underscore.
+- EySoft and EyHost remain available for transactions that require them.
+
+## [2.6.1] - 2026-12-31
+- Split Account / Brand (EySoft or EyHost) from Bank (EBL, Bank Asia, or Other).
+- Build transaction IDs using the selected account and bank independently.
+- Keep Bank Asia’s documented `on_ACCOUNT_Bank_ASIA_REFERENCE` ordering; EBL and other banks use `REFERENCE_on_ACCOUNT_BANK`.
+- No changes to existing Link Formatter syncing.
+
 # Changelog
 
 This changelog summarizes the development history discussed during support sessions. Earlier versions were distributed as ZIP files rather than tagged Git commits; entries describe intended changes and fixes, not independently verified live-Upmind test results.
