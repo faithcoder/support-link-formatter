@@ -71,7 +71,7 @@ async function syncAll(){const button=$('sync-current');button.disabled=true;try
 async function init(){await chrome.storage.local.setAccessLevel({accessLevel:'TRUSTED_CONTEXTS'});const saved=await chrome.storage.local.get('state');state=saved.state&&Array.isArray(saved.state.fields)&&saved.state.templates? saved.state:initial();for(const name of ['Hosting.com Support','Verpex Support','Technical Support']){if(Array.isArray(state.templates[name]))state.templates[name]=state.templates[name].filter(f=>f.label.trim().toLowerCase()!=='service'||f.value.trim()||f.url.trim())}state.fields=state.fields.filter(f=>f.label.trim().toLowerCase()!=='service'||f.value.trim()||f.url.trim());if(!state.fields.length)state.fields=clone(state.templates[state.selectedTemplate]||state.templates['Hosting.com Support']);render();scheduleSave();$('sync-current').addEventListener('click',syncAll);$('theme').addEventListener('click',()=>{state.theme=state.theme==='dark'?'light':'dark';render();scheduleSave()});$('add-field').addEventListener('click',()=>{state.fields.push(blank());renderFields();updatePreview();scheduleSave();const inputs=$('fields').lastElementChild?.querySelectorAll('input');inputs?.[0]?.focus()});$('template').addEventListener('change',e=>{state.selectedTemplate=e.target.value;state.fields=clone(state.templates[state.selectedTemplate]).map(f=>({...f,id:crypto.randomUUID()}));const brand=state.fields.find(f=>f.label.toLowerCase()==='brand');if(brand)brand.value=state.selectedBrand;render();scheduleSave()});$('brand').addEventListener('change',e=>setBrand(e.target.value));$('add-brand').addEventListener('click',()=>{const name=prompt('New brand name:')?.trim();if(!name)return;if(!state.brands.some(x=>x.toLowerCase()===name.toLowerCase()))state.brands.push(name);setBrand(state.brands.find(x=>x.toLowerCase()===name.toLowerCase()))});$('save-template').addEventListener('click',()=>{const name=prompt('Template name:')?.trim();if(!name)return;if(Object.hasOwn(state.templates,name)&&!confirm(`Overwrite template "${name}"?`))return;state.templates[name]=clone(state.fields);state.selectedTemplate=name;renderSelectors();scheduleSave();message('Template saved.')});$('delete-template').addEventListener('click',()=>{if(Object.hasOwn(DEFAULT_TEMPLATES,state.selectedTemplate))return;if(!confirm(`Delete template "${state.selectedTemplate}"?`))return;delete state.templates[state.selectedTemplate];state.selectedTemplate='Hosting.com Support';renderSelectors();scheduleSave();message('Template deleted.')});$('copy-rich').addEventListener('click',()=>copy(true));$('copy-plain').addEventListener('click',()=>copy(false));$('clear-values').addEventListener('click',()=>{state.fields.forEach(f=>{f.value=f.label.trim().toLowerCase()==='brand'?state.selectedBrand:'';f.url='' });renderFields();updatePreview();scheduleSave();message('Values and URLs cleared.')});$('reset').addEventListener('click',()=>{if(!confirm('Restore default templates, brands, and fields?'))return;state=initial();state.fields=clone(state.templates[state.selectedTemplate]);render();scheduleSave();message('Defaults restored.')});document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();copy(true)}})}
 // Transaction generator is entirely local; it never reads or submits banking information to a server.
 const TX_MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-const txInputs=['tx-type','tx-bank','tx-custom-bank','tx-reference','tx-date','tx-ticket'];
+const txInputs=['tx-type','tx-account','tx-bank','tx-custom-bank','tx-reference','tx-date','tx-ticket'];
 function txFormatDate(raw){
 const match=/^(\d{4})-(\d{2})-(\d{2})$/.exec(raw||'');
 if(!match)return null;
@@ -82,19 +82,21 @@ return `${String(d).padStart(2,'0')}_${TX_MONTHS[m-1]}_${String(y).slice(-2)}`;
 }
 function txToken(raw){return String(raw||'').trim().replace(/\s+/g,'_')}
 function txBuild(){
-const type=$('tx-type').value,bank=$('tx-bank').value;
+const type=$('tx-type').value,bank=$('tx-bank').value,account=$('tx-account').value;
 const ref=txToken($('tx-reference').value),ticket=txToken($('tx-ticket').value).toUpperCase();
 const date=txFormatDate($('tx-date').value);
 if(!date)return {error:'Select a valid payment date.'};
 if(!/^[A-Z]{2,10}-\d{1,10}-\d{1,10}$/.test(ticket))return {error:'Enter a ticket ID such as SGU-515-89182.'};
 if(type==='cheque'&&!ref)return {error:'Enter the cheque number.'};
 if(ref&&!/^[a-zA-Z0-9][a-zA-Z0-9_.-]*$/.test(ref))return {error:'Reference must contain letters, numbers, dots, hyphens, or underscores only.'};
-let bankId=bank==='ebl'?'EBL':bank==='asia'?'EySoft_Bank_ASIA':txToken($('tx-custom-bank').value);
+const bankId=bank==='ebl'?'EBL':bank==='asia'?'Bank_ASIA':txToken($('tx-custom-bank').value);
+if(!['','EySoft','EyHost'].includes(account))return {error:'Select a valid account / brand.'};
 if(!bankId||!/^[a-zA-Z0-9][a-zA-Z0-9_-]*$/.test(bankId))return {error:'Enter a valid bank identifier.'};
 const label=type==='cheque'?'Cheq_Deposit':'Bank_Transfer';
 const refPart=ref||(type==='transfer'?'00':'');
 // Bank Asia's documented prefix places the reference after the bank name.
-const value=bank==='asia'?`${label}_on_${bankId}_${refPart}_${date}_Ticket_${ticket}`:`${label}_${refPart}_on_${bankId}_${date}_Ticket_${ticket}`;
+const accountPart=account?`${account}_`:'';
+const value=bank==='asia'?`${label}_on_${accountPart}${bankId}_${refPart}_${date}_Ticket_${ticket}`:`${label}_${refPart}_on_${accountPart}${bankId}_${date}_Ticket_${ticket}`;
 return {value};
 }
 function txRender(){
