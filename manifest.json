@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Support Link Formatter",
-  "version": "2.5.0",
-  "description": "Format linked support notes and sync current Hosting.com / Upmind admin pages on demand.",
+  "version": "2.6.0",
+  "description": "Format support links, sync Upmind pages, and generate bank transaction IDs locally.",
   "permissions": [
     "storage",
     "clipboardWrite",
