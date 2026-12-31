@@ -1,4 +1,4 @@
-# Support Link Formatter v1.2 — Upmind field-by-field sync
+# Support Link Formatter v2.6 — Upmind sync and bank transaction ID generator
 
 ## Install/update
 
@@ -68,3 +68,14 @@ The custom `Contact` field now prioritizes telephone links and phone-number text
 ## Repository maintenance
 
 See [CHANGELOG.md](CHANGELOG.md) for version history, [SECURITY.md](SECURITY.md) for privacy considerations, and [CONTRIBUTING.md](CONTRIBUTING.md) for development/testing guidance. Do not commit customer data or session material.
+
+## Transaction ID Generator (v2.6)
+
+Switch to the **Transaction ID** tab. Select cheque deposit or bank transfer, choose EBL, EySoft Bank Asia, or a custom bank identifier, and enter the reference/cheque number, date, and ticket ID. The output updates as you type. Click **Copy transaction ID** or **Send to Formatter**.
+
+Examples:
+- EBL cheque: `Cheq_Deposit_48918_on_EBL_22_Apr_26_Ticket_SGU-515-89182`
+- EBL transfer: `Bank_Transfer_48918_on_EBL_22_Apr_26_Ticket_SGU-515-89182`
+- EySoft Bank Asia: `Bank_Transfer_on_EySoft_Bank_ASIA_LID02311255665_07_Dec_26_Ticket_ATW-736-98776`
+
+For transfers without a reference, `00` is used. The Bank Asia example places the reference after the bank identifier, unlike the EBL example. Custom banks follow the EBL ordering. Date is `DD_MMM_YY` (month abbreviation), not numeric MM. Transaction IDs are formatted text only; no payment confirmation or invoice update is performed.
