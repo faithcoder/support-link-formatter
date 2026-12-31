@@ -72,6 +72,13 @@ async function init(){await chrome.storage.local.setAccessLevel({accessLevel:'TR
 // Transaction generator is entirely local; it never reads or submits banking information to a server.
 const TX_MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const txInputs=['tx-type','tx-account','tx-bank','tx-custom-bank','tx-reference','tx-date','tx-ticket'];
+const TX_DRAFT_KEY='transactionDraftV1';
+const TX_TAB_KEY='activePopupTabV1';
+// Persist on each edit, not after a debounce: Chrome destroys action popups on blur.
+function txSaveDraft(){
+const draft=Object.fromEntries(txInputs.map(id=>[id,$(id).value]));
+void chrome.storage.local.set({[TX_DRAFT_KEY]:draft});
+}
 function txFormatDate(raw){
 const match=/^(\d{4})-(\d{2})-(\d{2})$/.exec(raw||'');
 if(!match)return null;
@@ -110,16 +117,31 @@ $('tx-copy').disabled=$('tx-to-field').disabled=!result.value;
 return result;
 }
 function txSelectTab(tab){
+void chrome.storage.local.set({[TX_TAB_KEY]:tab});
 const formatter=tab==='formatter';
 $('panel-formatter').hidden=!formatter;$('panel-transaction').hidden=formatter;
 for(const name of ['formatter','transaction']){const el=$('tab-'+name);el.classList.toggle('active',name===tab);el.setAttribute('aria-selected',String(name===tab))}
 }
-function txInit(){
+async function txInit(){
 const now=new Date();const local=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,10);
-$('tx-date').value=local;
+const saved=await chrome.storage.local.get([TX_DRAFT_KEY,TX_TAB_KEY]);
+const draft=saved[TX_DRAFT_KEY];
+if(draft&&typeof draft==='object'&&!Array.isArray(draft)){
+for(const id of txInputs){
+const value=draft[id];
+if(typeof value!=='string')continue;
+const el=$(id);
+if(el.tagName==='SELECT'&&![...el.options].some(opt=>opt.value===value))continue;
+el.value=value;
+}
+}else $('tx-date').value=local;
+txSelectTab(saved[TX_TAB_KEY]==='transaction'?'transaction':'formatter');
 $('tab-formatter').addEventListener('click',()=>txSelectTab('formatter'));
 $('tab-transaction').addEventListener('click',()=>{txSelectTab('transaction');txRender()});
-txInputs.forEach(id=>$(id).addEventListener('input',txRender));
+txInputs.forEach(id=>{
+$(id).addEventListener('input',()=>{txSaveDraft();txRender()});
+$(id).addEventListener('change',()=>{txSaveDraft();txRender()});
+});
 $('tx-copy').addEventListener('click',async()=>{const r=txBuild();if(!r.value)return txRender();try{await navigator.clipboard.writeText(r.value);message('Transaction ID copied.')}catch(e){message('Copy failed: '+e.message,true)}});
 $('tx-to-field').addEventListener('click',()=>{const r=txBuild();if(!r.value)return txRender();let f=state.fields.find(f=>f.label.trim().toLowerCase()==='transaction id');if(f&&f.value&&f.value!==r.value&&!confirm('Replace existing Transaction ID field value?'))return;if(!f){f=blank('Transaction ID');state.fields.push(f)}f.value=r.value;f.url='';renderFields();updatePreview();scheduleSave();txSelectTab('formatter');message('Transaction ID added to formatter.')});
 txRender();
