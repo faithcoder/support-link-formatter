@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Support Link Formatter",
-  "version": "2.6.0",
+  "version": "2.6.2",
   "description": "Format support links, sync Upmind pages, and generate bank transaction IDs locally.",
   "permissions": [
     "storage",
