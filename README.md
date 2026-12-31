@@ -79,3 +79,10 @@ Examples:
 - EySoft Bank Asia: `Bank_Transfer_on_EySoft_Bank_ASIA_LID02311255665_07_Dec_26_Ticket_ATW-736-98776`
 
 For transfers without a reference, `00` is used. The Bank Asia example places the reference after the bank identifier, unlike the EBL example. Custom banks follow the EBL ordering. Date is `DD_MMM_YY` (month abbreviation), not numeric MM. Transaction IDs are formatted text only; no payment confirmation or invoice update is performed.
+
+## v2.6.1 — Account and bank selectors
+
+The Transaction ID tab has separate **Account / Brand** (EySoft, EyHost) and **Bank** (EBL, Bank Asia, Other) dropdowns. Bank Asia follows `Bank_Transfer_on_EySoft_Bank_ASIA_REFERENCE_DATE_Ticket_ID` (or `EyHost`); EBL follows `Bank_Transfer_REFERENCE_on_EySoft_EBL_DATE_Ticket_ID` (or `EyHost`). These strings are local identifiers, not proof of payment.
+
+### Optional transaction account / brand (v2.6.2)
+Choose **None (no account / brand)** when neither EySoft nor EyHost is needed. The generator omits that segment, e.g. `Bank_Transfer_48918_on_EBL_22_Apr_26_Ticket_SGU-515-89182`.
