@@ -2,6 +2,14 @@
 
 This changelog summarizes the development history discussed during support sessions. Earlier versions were distributed as ZIP files rather than tagged Git commits; entries describe intended changes and fixes, not independently verified live-Upmind test results.
 
+## [2.6.0] - 2026-12-31
+- Add a separate Transaction ID tab with cheque deposit and bank transfer types.
+- Support EBL and EySoft Bank Asia transaction formats, plus a configurable bank identifier.
+- Generate `DD_MMM_YY` dates, validate ticket IDs, and use `00` when a transfer reference is blank.
+- Add one-click copying and optional insertion into a Transaction ID field in the Link Formatter.
+- No new extension permissions or network requests. Transaction IDs are generated locally.
+- Transaction IDs are formatting aids only; they do not verify bank payments or update invoices automatically.
+
 ## [2.5.0] - 2026-12-12
 - Improve custom **Contact** field extraction from the client's profile/sidebar, preferring phone-number links and avoiding unrelated IDs.
 
